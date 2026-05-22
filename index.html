@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giselle van den Heever — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IM+Fell+English:ital@0;1&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── RESET & VARIABLES ───────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --oxblood:    #3d0a0a;
+      --crimson:    #6b1010;
+      --burgundy:   #4e0d0d;
+      --cream:      #f5ecd7;
+      --parchment:  #e8d9b8;
+      --bone:       #cfc0a0;
+      --olive:      #5a5c2e;
+      --sage:       #7d8c5a;
+      --terracotta: #c0603a;
+      --orange:     #d4752a;
+      --lavender:   #8b7db5;
+      --iris:       #6d5fa0;
+      --shadow:     rgba(0,0,0,0.7);
+      --glow-warm:  rgba(212,117,42,0.35);
+      --glow-iris:  rgba(109,95,160,0.3);
+      --ff-head:    'IM Fell English', serif;
+      --ff-display: 'Cormorant Garamond', serif;
+      --ff-body:    'Jost', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--oxblood);
+      color: var(--cream);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ───────────────────────────────────── */
+    #cursor-dot {
+      position: fixed; top: 0; left: 0; pointer-events: none;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--terracotta);
+      box-shadow: 0 0 12px 4px var(--glow-warm);
+      transform: translate(-50%,-50%);
+      transition: transform .08s ease, opacity .2s;
+      z-index: 9999;
+    }
+    #cursor-trail {
+      position: fixed; top: 0; left: 0; pointer-events: none;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid rgba(212,117,42,0.5);
+      transform: translate(-50%,-50%);
+      transition: transform .22s cubic-bezier(.25,.46,.45,.94), opacity .3s;
+      z-index: 9998;
+    }
+
+    /* ── CANVAS TEXTURE OVERLAY ──────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1; opacity: .5;
+    }
+
+    /* ── VIGNETTE ────────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%);
+      pointer-events: none; z-index: 2;
+    }
+
+    /* ── MOTHS CANVAS ────────────────────────────────────── */
+    #moths-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 3;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.4rem 4rem;
+      border-bottom: 1px solid rgba(245,236,215,.1);
+      background: rgba(30,4,4,0.55);
+      backdrop-filter: blur(14px);
+      transition: background .4s;
+    }
+    nav.scrolled { background: rgba(20,2,2,0.82); }
+
+    .nav-logo {
+      font-family: var(--ff-head);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--cream);
+      letter-spacing: .06em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--terracotta); }
+
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+    }
+    .nav-links a {
+      font-family: var(--ff-body);
+      font-size: .72rem;
+      font-weight: 400;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--bone);
+      text-decoration: none;
+      position: relative;
+      transition: color .3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 1px;
+      background: var(--terracotta);
+      transition: width .35s ease;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ── SECTIONS COMMON ─────────────────────────────────── */
+    section { position: relative; z-index: 10; }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative; overflow: hidden;
+    }
+
+    /* Botanical SVG background for hero */
+    .hero-bg-flora {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 5; }
+
+    .hero-eyebrow {
+      font-family: var(--ff-body);
+      font-size: .68rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: 1.6rem;
+      opacity: 0;
+      animation: fadeUp .9s .3s forwards;
+    }
+
+    .hero-title {
+      font-family: var(--ff-head);
+      font-size: clamp(2.6rem, 6vw, 5.4rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--cream);
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: fadeUp 1s .6s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--parchment);
+      display: block;
+    }
+    .hero-title .accent { color: var(--terracotta); }
+
+    .hero-subtitle {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      color: var(--bone);
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: fadeUp .9s .9s forwards;
+    }
+
+    .hero-ctas {
+      display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp .9s 1.1s forwards;
+    }
+
+    .btn {
+      font-family: var(--ff-body);
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: .85rem 2.4rem;
+      border: 1px solid var(--cream);
+      color: var(--cream);
+      background: transparent;
+      cursor: none;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: color .35s, border-color .35s, box-shadow .35s;
+    }
+    .btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--terracotta);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s cubic-bezier(.25,.46,.45,.94);
+      z-index: -1;
+    }
+    .btn:hover { border-color: var(--terracotta); box-shadow: 0 0 24px var(--glow-warm); }
+    .btn:hover::before { transform: scaleX(1); }
+
+    .btn-ghost {
+      border-color: rgba(245,236,215,.35);
+      color: var(--bone);
+    }
+    .btn-ghost:hover { border-color: var(--lavender); box-shadow: 0 0 20px var(--glow-iris); }
+    .btn-ghost::before { background: var(--iris); }
+
+    /* ── CAT + FLORA ILLUSTRATION (SVG inline) ─────────────── */
+    .hero-illustration {
+      position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: min(680px, 90vw);
+      pointer-events: none; z-index: 4;
+      opacity: 0; animation: fadeUp 1.2s 1.4s forwards;
+    }
+
+    /* ── DIVIDER VINE ────────────────────────────────────── */
+    .vine-divider {
+      display: block; width: 100%; overflow: visible;
+      margin: 0 auto; opacity: .65;
+    }
+
+    /* ── ABOUT (THE ATELIER) ─────────────────────────────── */
+    #atelier {
+      padding: 7rem 2rem;
+      max-width: 1100px; margin: 0 auto;
+    }
+    .section-header {
+      text-align: center; margin-bottom: 4rem;
+    }
+    .section-label {
+      display: block;
+      font-family: var(--ff-body);
+      font-size: .65rem;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: .8rem;
+    }
+    .section-title {
+      font-family: var(--ff-head);
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1.1;
+    }
+    .section-rule {
+      width: 60px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--terracotta), transparent);
+      margin: 1.4rem auto 0;
+    }
+
+    .atelier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .atelier-text p {
+      font-size: .95rem;
+      line-height: 1.9;
+      color: var(--parchment);
+      margin-bottom: 1.2rem;
+    }
+    .atelier-text p:last-child { margin-bottom: 0; }
+    .atelier-text em { font-family: var(--ff-display); font-style: italic; color: var(--cream); font-size: 1.05em; }
+
+    .atelier-card {
+      border: 1px solid rgba(245,236,215,.12);
+      background: rgba(20,4,4,.45);
+      padding: 2.4rem;
+      position: relative;
+    }
+    .atelier-card::before {
+      content: '❧';
+      position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+      background: var(--oxblood);
+      padding: 0 .6rem;
+      color: var(--terracotta);
+      font-size: 1.1rem;
+    }
+    .detail-list { list-style: none; }
+    .detail-list li {
+      display: flex; align-items: flex-start; gap: .8rem;
+      padding: .7rem 0;
+      border-bottom: 1px solid rgba(245,236,215,.07);
+      font-size: .88rem;
+      color: var(--parchment);
+      line-height: 1.6;
+    }
+    .detail-list li:last-child { border-bottom: none; }
+    .detail-list li .di {
+      color: var(--terracotta);
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+
+    /* ── GREENHOUSE (SKILLS) ─────────────────────────────── */
+    #greenhouse {
+      padding: 7rem 2rem;
+      background: radial-gradient(ellipse at 30% 50%, rgba(90,92,46,.12) 0%, transparent 70%);
+    }
+    .greenhouse-inner { max-width: 1100px; margin: 0 auto; }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+      margin-top: 3.5rem;
+    }
+
+    .skill-card {
+      border: 1px solid rgba(245,236,215,.12);
+      background: rgba(15,3,3,.5);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform .4s cubic-bezier(.25,.46,.45,.94), box-shadow .4s, border-color .4s;
+      cursor: none;
+    }
+    .skill-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(192,96,58,.06) 0%, transparent 60%);
+      opacity: 0; transition: opacity .4s;
+    }
+    .skill-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(192,96,58,.45);
+      box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 30px var(--glow-warm);
+    }
+    .skill-card:hover::after { opacity: 1; }
+
+    .skill-icon {
+      font-size: 2.8rem;
+      margin-bottom: 1.2rem;
+      display: block;
+      filter: drop-shadow(0 0 8px var(--glow-warm));
+    }
+    .skill-name {
+      font-family: var(--ff-display);
+      font-size: 1.7rem;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: .5rem;
+    }
+    .skill-desc {
+      font-size: .82rem;
+      color: var(--bone);
+      line-height: 1.7;
+    }
+    .skill-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: .25rem .9rem;
+      border: 1px solid rgba(245,236,215,.2);
+      font-size: .65rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+    }
+
+    /* Growth card */
+    .growth-card {
+      grid-column: 1 / -1;
+      border: 1px solid rgba(139,125,181,.25);
+      background: linear-gradient(135deg, rgba(109,95,160,.08) 0%, rgba(15,3,3,.6) 100%);
+      padding: 2.8rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .growth-card:hover {
+      border-color: rgba(139,125,181,.5);
+      box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 30px var(--glow-iris);
+    }
+    .growth-sigil {
+      font-size: 4rem;
+      filter: drop-shadow(0 0 12px var(--glow-iris));
+    }
+    .growth-title {
+      font-family: var(--ff-head);
+      font-style: italic;
+      font-size: 1.5rem;
+      color: var(--lavender);
+      margin-bottom: .8rem;
+    }
+    .growth-body {
+      font-size: .88rem;
+      color: var(--parchment);
+      line-height: 1.85;
+    }
+    .growth-tags {
+      display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem;
+    }
+    .growth-tag {
+      padding: .22rem .8rem;
+      border: 1px solid rgba(139,125,181,.3);
+      font-size: .65rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      transition: background .3s, border-color .3s;
+    }
+    .growth-tag:hover {
+      background: rgba(109,95,160,.2);
+      border-color: var(--lavender);
+    }
+
+    /* ── EXHIBITION (SERVICES) ───────────────────────────── */
+    #exhibition {
+      padding: 7rem 2rem;
+    }
+    .exhibition-inner { max-width: 1100px; margin: 0 auto; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.6rem;
+      margin-top: 3.5rem;
+    }
+
+    .service-plate {
+      border: 1px solid rgba(245,236,215,.1);
+      background: rgba(12,2,2,.55);
+      padding: 2.2rem;
+      position: relative;
+      transition: transform .4s ease, box-shadow .4s ease, border-color .4s;
+      overflow: hidden;
+      cursor: none;
+    }
+    .service-plate::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--terracotta), transparent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s ease;
+    }
+    .service-plate:hover {
+      transform: translateY(-5px);
+      border-color: rgba(192,96,58,.3);
+      box-shadow: 0 16px 50px rgba(0,0,0,.5);
+    }
+    .service-plate:hover::before { transform: scaleX(1); }
+
+    .service-num {
+      font-family: var(--ff-display);
+      font-size: .75rem;
+      color: rgba(192,96,58,.5);
+      letter-spacing: .15em;
+      margin-bottom: .8rem;
+      display: block;
+    }
+    .service-name {
+      font-family: var(--ff-display);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: .7rem;
+      line-height: 1.2;
+    }
+    .service-desc {
+      font-size: .84rem;
+      color: var(--bone);
+      line-height: 1.75;
+    }
+    .service-glyph {
+      position: absolute; bottom: 1.5rem; right: 1.5rem;
+      font-size: 1.8rem;
+      opacity: .15;
+      transition: opacity .3s, transform .3s;
+    }
+    .service-plate:hover .service-glyph { opacity: .4; transform: scale(1.1) rotate(5deg); }
+
+    /* ── CONSERVATORY (CONTACT) ──────────────────────────── */
+    #conservatory {
+      padding: 8rem 2rem 6rem;
+      background: radial-gradient(ellipse at 70% 50%, rgba(109,95,160,.1) 0%, transparent 65%);
+    }
+    .conservatory-inner {
+      max-width: 700px; margin: 0 auto; text-align: center;
+    }
+    .contact-intro {
+      font-family: var(--ff-display);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--parchment);
+      line-height: 1.85;
+      margin: 2rem 0 3rem;
+    }
+
+    .contact-form {
+      display: flex; flex-direction: column; gap: 1.2rem;
+      text-align: left;
+    }
+    .form-group { position: relative; }
+    .form-label {
+      display: block;
+      font-size: .65rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--terracotta);
+      margin-bottom: .5rem;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      background: rgba(10,2,2,.6);
+      border: 1px solid rgba(245,236,215,.15);
+      color: var(--cream);
+      font-family: var(--ff-body);
+      font-size: .9rem;
+      padding: .9rem 1.1rem;
+      outline: none;
+      transition: border-color .3s, box-shadow .3s;
+      cursor: none;
+    }
+    .form-textarea { resize: vertical; min-height: 130px; }
+    .form-input:focus, .form-textarea:focus {
+      border-color: rgba(192,96,58,.5);
+      box-shadow: 0 0 20px rgba(192,96,58,.12);
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: rgba(207,192,160,.35); }
+
+    .form-submit {
+      align-self: center;
+      margin-top: .8rem;
+    }
+
+    .contact-links {
+      display: flex; justify-content: center; gap: 2rem;
+      margin-top: 3.5rem;
+    }
+    .contact-link {
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--bone);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(207,192,160,.2);
+      padding-bottom: 2px;
+      transition: color .3s, border-color .3s;
+    }
+    .contact-link:hover { color: var(--terracotta); border-color: var(--terracotta); }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 2.5rem 2rem;
+      border-top: 1px solid rgba(245,236,215,.07);
+      font-size: .72rem;
+      letter-spacing: .12em;
+      color: rgba(207,192,160,.4);
+    }
+    footer em { font-style: italic; color: rgba(207,192,160,.6); }
+
+    /* ── SCROLL REVEAL ANIMATION ─────────────────────────── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .9s cubic-bezier(.25,.46,.45,.94), transform .9s cubic-bezier(.25,.46,.45,.94);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(22px); }
+    }
+    @keyframes sway {
+      0%,100% { transform: rotate(-2deg) translateX(0); }
+      50% { transform: rotate(2deg) translateX(6px); }
+    }
+    @keyframes floatY {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    /* ── BOTANICAL PARALLAX LAYERS ───────────────────────── */
+    .parallax-flora {
+      position: absolute; pointer-events: none;
+    }
+    .flora-left {
+      left: -60px; bottom: 0;
+      width: clamp(180px, 22vw, 320px);
+      transform-origin: bottom left;
+      animation: sway 8s ease-in-out infinite;
+    }
+    .flora-right {
+      right: -60px; bottom: 0;
+      width: clamp(180px, 22vw, 320px);
+      transform-origin: bottom right;
+      animation: sway 10s ease-in-out infinite reverse;
+    }
+    .flora-top-left {
+      top: 60px; left: -30px;
+      width: clamp(120px, 14vw, 200px);
+      transform-origin: top left;
+      animation: sway 12s ease-in-out infinite;
+    }
+    .flora-top-right {
+      top: 60px; right: -30px;
+      width: clamp(120px, 14vw, 200px);
+      transform-origin: top right;
+      animation: sway 9s ease-in-out infinite reverse;
+    }
+
+    .floating-cat {
+      animation: floatY 6s ease-in-out infinite;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.8rem; }
+      .nav-links { gap: 1.4rem; }
+      .atelier-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+      .growth-card { grid-template-columns: 1fr; text-align: center; }
+      .growth-sigil { font-size: 2.8rem; }
+    }
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { display: none; }
+      .skills-grid { grid-template-columns: 1fr; }
+      .hero-illustration { width: 100%; }
+      .contact-links { flex-direction: column; align-items: center; gap: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-trail"></div>
+
+  <!-- Moths canvas -->
+  <canvas id="moths-canvas"></canvas>
+
+  <!-- ── NAV ─────────────────────────────────────────────── -->
+  <nav id="main-nav">
+    <a href="#hero" class="nav-logo">G<span>.</span>vdH</a>
+    <ul class="nav-links">
+      <li><a href="#atelier">About</a></li>
+      <li><a href="#greenhouse">Skills</a></li>
+      <li><a href="#exhibition">Services</a></li>
+      <li><a href="#conservatory">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── HERO ─────────────────────────────────────────────── -->
+  <section id="hero">
+
+    <!-- Left flora -->
+    <svg class="parallax-flora flora-left" viewBox="0 0 220 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M110 520 C110 400 40 360 20 260 C0 160 60 80 110 0" stroke="#5a5c2e" stroke-width="3" fill="none"/>
+      <path d="M110 400 C70 370 30 330 10 290" stroke="#7d8c5a" stroke-width="1.5" fill="none"/>
+      <ellipse cx="8" cy="285" rx="28" ry="18" fill="#5a5c2e" opacity=".7" transform="rotate(-35,8,285)"/>
+      <path d="M110 300 C150 280 180 260 190 230" stroke="#7d8c5a" stroke-width="1.5" fill="none"/>
+      <ellipse cx="193" cy="226" rx="26" ry="17" fill="#5a5c2e" opacity=".65" transform="rotate(20,193,226)"/>
+      <path d="M110 200 C75 190 42 175 25 155" stroke="#7d8c5a" stroke-width="1.5" fill="none"/>
+      <ellipse cx="22" cy="151" rx="30" ry="16" fill="#5a5c2e" opacity=".6" transform="rotate(-25,22,151)"/>
+      <!-- Trumpet flower -->
+      <path d="M110 160 C90 130 78 100 85 70" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+      <path d="M85 70 C78 50 65 42 72 30 C79 18 100 15 108 28 C116 41 105 55 98 65 C107 55 122 50 132 60 C142 70 136 88 122 90 C108 92 92 80 85 70Z" fill="#cfc0a0" opacity=".75"/>
+      <ellipse cx="97" cy="62" rx="8" ry="5" fill="#e8d9b8" opacity=".5"/>
+    </svg>
+
+    <!-- Right flora -->
+    <svg class="parallax-flora flora-right" viewBox="0 0 220 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M110 520 C110 400 180 360 200 260 C220 160 160 80 110 0" stroke="#5a5c2e" stroke-width="3" fill="none"/>
+      <path d="M110 420 C150 390 185 360 200 320" stroke="#7d8c5a" stroke-width="1.5" fill="none"/>
+      <ellipse cx="203" cy="315" rx="28" ry="18" fill="#5a5c2e" opacity=".7" transform="rotate(35,203,315)"/>
+      <path d="M110 310 C70 290 45 265 35 240" stroke="#7d8c5a" stroke-width="1.5" fill="none"/>
+      <ellipse cx="32" cy="236" rx="26" ry="16" fill="#5a5c2e" opacity=".65" transform="rotate(-20,32,236)"/>
+      <!-- Iris purple flower -->
+      <path d="M110 200 C115 175 120 155 118 130" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+      <path d="M118 130 C115 112 118 96 130 92 C142 88 152 98 148 112 C144 126 130 130 118 130Z" fill="#8b7db5" opacity=".7"/>
+      <path d="M118 130 C112 114 104 100 94 97 C84 94 76 104 82 116 C88 128 105 130 118 130Z" fill="#6d5fa0" opacity=".75"/>
+      <ellipse cx="119" cy="120" rx="5" ry="7" fill="#e8d9b8" opacity=".5"/>
+    </svg>
+
+    <!-- Top-left small sprig -->
+    <svg class="parallax-flora flora-top-left" viewBox="0 0 160 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M20 200 C35 150 60 110 80 70 C100 30 130 10 155 5" stroke="#5a5c2e" stroke-width="2" fill="none"/>
+      <ellipse cx="100" cy="80" rx="22" ry="13" fill="#5a5c2e" opacity=".6" transform="rotate(-40,100,80)"/>
+      <ellipse cx="140" cy="40" rx="18" ry="11" fill="#7d8c5a" opacity=".5" transform="rotate(-60,140,40)"/>
+    </svg>
+
+    <!-- Top-right small sprig -->
+    <svg class="parallax-flora flora-top-right" viewBox="0 0 160 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M140 200 C125 150 100 110 80 70 C60 30 30 10 5 5" stroke="#5a5c2e" stroke-width="2" fill="none"/>
+      <ellipse cx="60" cy="80" rx="22" ry="13" fill="#5a5c2e" opacity=".6" transform="rotate(40,60,80)"/>
+      <ellipse cx="22" cy="40" rx="18" ry="11" fill="#7d8c5a" opacity=".5" transform="rotate(60,22,40)"/>
+    </svg>
+
+    <!-- Hero text content -->
+    <div class="hero-content">
+      <p class="hero-eyebrow">✦ IT & Software Development Student · CTU Gqeberha ✦</p>
+      <h1 class="hero-title">
+        Giselle van den Heever
+        <em>Junior Developer</em>
+        <span class="accent">&amp; IT Student</span>
+      </h1>
+      <p class="hero-subtitle">First-Year Developer Student at CTU · Gqeberha, South Africa</p>
+      <div class="hero-ctas">
+        <a href="#atelier" class="btn">Step Inside</a>
+        <a href="#exhibition" class="btn btn-ghost">View My Offerings</a>
+      </div>
+    </div>
+
+    <!-- Decorative cat + botanicals illustration -->
+    <div class="hero-illustration floating-cat" aria-hidden="true">
+      <svg viewBox="0 0 680 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ground flora left -->
+        <path d="M0 340 C30 300 60 280 40 240 C20 200 50 160 80 140" stroke="#5a5c2e" stroke-width="3" fill="none"/>
+        <path d="M80 140 C60 120 45 100 55 80" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+        <!-- big white trumpet left -->
+        <path d="M55 80 C45 60 30 50 38 35 C46 20 68 18 75 32 C82 46 70 60 60 68 C72 58 90 55 98 67 C106 79 96 98 82 98 C68 98 58 84 55 80Z" fill="#e8d9b8" opacity=".88"/>
+        <ellipse cx="73" cy="72" rx="9" ry="6" fill="#cfc0a0" opacity=".6"/>
+        <!-- stem small left -->
+        <path d="M80 140 C100 130 110 110 100 90" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+        <path d="M100 90 C95 72 100 58 112 56 C124 54 130 66 124 78 C118 90 104 92 100 90Z" fill="#8b7db5" opacity=".8"/>
+        <path d="M100 90 C92 74 80 64 70 65 C60 66 56 78 64 86 C72 94 90 92 100 90Z" fill="#6d5fa0" opacity=".8"/>
+
+        <!-- Ground flora right -->
+        <path d="M680 340 C650 300 620 280 640 240 C660 200 630 160 600 140" stroke="#5a5c2e" stroke-width="3" fill="none"/>
+        <path d="M600 140 C620 120 635 100 625 80" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+        <path d="M625 80 C635 60 650 50 642 35 C634 20 612 18 605 32 C598 46 610 60 620 68 C608 58 590 55 582 67 C574 79 584 98 598 98 C612 98 622 84 625 80Z" fill="#e8d9b8" opacity=".88"/>
+        <ellipse cx="607" cy="72" rx="9" ry="6" fill="#cfc0a0" opacity=".6"/>
+        <path d="M600 140 C580 130 570 110 580 90" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+        <path d="M580 90 C585 72 580 58 568 56 C556 54 550 66 556 78 C562 90 576 92 580 90Z" fill="#8b7db5" opacity=".8"/>
+        <path d="M580 90 C588 74 600 64 610 65 C620 66 624 78 616 86 C608 94 590 92 580 90Z" fill="#6d5fa0" opacity=".8"/>
+
+        <!-- Centre winding stem -->
+        <path d="M320 340 C330 290 290 260 310 220 C330 180 300 140 320 100 C340 60 320 30 340 10" stroke="#5a5c2e" stroke-width="4" fill="none"/>
+        <path d="M320 260 C280 248 255 228 248 205" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+        <ellipse cx="244" cy="200" rx="32" ry="20" fill="#5a5c2e" opacity=".65" transform="rotate(-30,244,200)"/>
+        <path d="M320 200 C360 188 385 168 390 145" stroke="#7d8c5a" stroke-width="2" fill="none"/>
+        <ellipse cx="394" cy="140" rx="30" ry="19" fill="#5a5c2e" opacity=".6" transform="rotate(25,394,140)"/>
+
+        <!-- STYLISED BLACK CAT (centre) -->
+        <!-- Body -->
+        <path d="M290 340 C285 300 275 270 272 240 C269 210 278 188 295 178 C312 168 332 168 348 178 C368 188 376 210 374 240 C372 270 362 300 358 340Z" fill="#0d0305"/>
+        <!-- Head -->
+        <ellipse cx="324" cy="155" rx="38" ry="34" fill="#0d0305"/>
+        <!-- Ears -->
+        <path d="M295 132 L282 105 L310 120Z" fill="#0d0305"/>
+        <path d="M352 132 L365 105 L338 120Z" fill="#0d0305"/>
+        <path d="M296 130 L287 110 L308 122Z" fill="#1a0508"/>
+        <path d="M350 130 L361 110 L340 122Z" fill="#1a0508"/>
+        <!-- Eyes -->
+        <ellipse cx="310" cy="152" rx="9" ry="8" fill="#c4a832"/>
+        <ellipse cx="338" cy="152" rx="9" ry="8" fill="#c4a832"/>
+        <ellipse cx="310" cy="152" rx="4" ry="7" fill="#060206"/>
+        <ellipse cx="338" cy="152" rx="4" ry="7" fill="#060206"/>
+        <ellipse cx="307" cy="149" rx="2.5" ry="2" fill="white" opacity=".6"/>
+        <ellipse cx="335" cy="149" rx="2.5" ry="2" fill="white" opacity=".6"/>
+        <!-- Whiskers -->
+        <line x1="290" y1="162" x2="256" y2="156" stroke="#cfc0a0" stroke-width="1" opacity=".6"/>
+        <line x1="290" y1="166" x2="254" y2="165" stroke="#cfc0a0" stroke-width="1" opacity=".6"/>
+        <line x1="290" y1="170" x2="258" y2="175" stroke="#cfc0a0" stroke-width="1" opacity=".6"/>
+        <line x1="357" y1="162" x2="391" y2="156" stroke="#cfc0a0" stroke-width="1" opacity=".6"/>
+        <line x1="357" y1="166" x2="393" y2="165" stroke="#cfc0a0" stroke-width="1" opacity=".6"/>
+        <line x1="357" y1="170" x2="389" y2="175" stroke="#cfc0a0" stroke-width="1" opacity=".6"/>
+        <!-- Tail curling up -->
+        <path d="M358 300 C390 290 420 260 415 230 C410 200 388 195 380 210 C372 225 385 245 375 255 C365 265 350 255 352 240" stroke="#0d0305" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <!-- Tail tip swirl -->
+        <path d="M352 240 C348 228 352 215 362 212 C372 209 380 218 376 228 C372 238 360 238 354 232" stroke="#0d0305" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <!-- Front legs -->
+        <path d="M298 260 C288 280 282 310 285 340" stroke="#0d0305" stroke-width="22" fill="none" stroke-linecap="round"/>
+        <path d="M350 260 C360 280 366 310 363 340" stroke="#0d0305" stroke-width="22" fill="none" stroke-linecap="round"/>
+        <!-- Paws -->
+        <ellipse cx="285" cy="338" rx="12" ry="8" fill="#0d0305"/>
+        <ellipse cx="363" cy="338" rx="12" ry="8" fill="#0d0305"/>
+
+        <!-- glow underneath cat -->
+        <ellipse cx="324" cy="338" rx="70" ry="10" fill="rgba(192,96,58,0.12)"/>
+      </svg>
+    </div>
+
+    <!-- Bottom vine -->
+    <svg class="vine-divider" style="position:absolute;bottom:-1px;left:0;z-index:6;" viewBox="0 0 1440 80" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M0 80 C120 40 240 60 360 35 C480 10 600 55 720 40 C840 25 960 60 1080 42 C1200 24 1320 55 1440 30 L1440 80Z" fill="#3d0a0a"/>
+      <path d="M0 65 C100 45 220 55 340 38 C460 21 580 50 700 42 C820 34 940 55 1060 40 C1180 25 1310 48 1440 35" stroke="#5a5c2e" stroke-width="2" opacity=".5"/>
+    </svg>
+  </section>
+
+  <!-- ── ATELIER (ABOUT) ──────────────────────────────────── -->
+  <section id="atelier">
+    <div class="reveal">
+      <div class="section-header">
+        <span class="section-label">❧ About Me</span>
+        <h2 class="section-title">Who I Am</h2>
+        <div class="section-rule"></div>
+      </div>
+    </div>
+
+    <div class="atelier-grid reveal">
+      <div class="atelier-text">
+        <p>My name is <em>Giselle van den Heever</em> and I am currently in my first year of IT and Software Development at CTU in Gqeberha, Port Elizabeth. I chose this field because I genuinely enjoy problem-solving and find the process of building something from scratch through code really satisfying.</p>
+        <p>My current skills are in <em>HTML, CSS, and Python</em>, and I take those foundations seriously. I pay attention to detail, I don't give up easily when something isn't working, and I'm always trying to understand the reasoning behind what I'm learning, not just the steps.</p>
+        <p>I'm keen to get practical experience wherever I can. Shadowing or working alongside experienced developers is something I'm actively looking for, because I know that real-world exposure is where most of the growth happens.</p>
+      </div>
+      <div class="atelier-card">
+        <ul class="detail-list">
+          <li><span class="di">◈</span><span><strong style="color:var(--cream);font-weight:500;">Institution</strong>: CTU Training Solutions, Gqeberha / Port Elizabeth, South Africa</span></li>
+          <li><span class="di">◈</span><span><strong style="color:var(--cream);font-weight:500;">Year of Study</strong>: First Year, IT & Software Development</span></li>
+          <li><span class="di">◈</span><span><strong style="color:var(--cream);font-weight:500;">Core Stack</strong>: HTML · CSS · Python</span></li>
+          <li><span class="di">◈</span><span><strong style="color:var(--cream);font-weight:500;">Working Toward</strong>: GitHub, Relational Databases, Modern Frameworks</span></li>
+          <li><span class="di">◈</span><span><strong style="color:var(--cream);font-weight:500;">Open To</strong>: Shadowing opportunities, internships, junior collaborations</span></li>
+          <li><span class="di">◈</span><span><strong style="color:var(--cream);font-weight:500;">Location</strong>: Gqeberha (Port Elizabeth), Eastern Cape, ZA</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vine transition -->
+  <svg viewBox="0 0 1440 50" style="display:block;width:100%;position:relative;z-index:10;" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M0 25 C180 5 360 40 540 20 C720 0 900 38 1080 18 C1260 -2 1380 30 1440 25" stroke="#5a5c2e" stroke-width="1.5" opacity=".4"/>
+    <circle cx="180" cy="8" r="4" fill="#8b7db5" opacity=".5"/>
+    <circle cx="540" cy="22" r="3" fill="#c0603a" opacity=".5"/>
+    <circle cx="900" cy="15" r="4" fill="#7d8c5a" opacity=".5"/>
+    <circle cx="1260" cy="28" r="3" fill="#8b7db5" opacity=".5"/>
+  </svg>
+
+  <!-- ── GREENHOUSE (SKILLS) ──────────────────────────────── -->
+  <section id="greenhouse">
+    <div class="greenhouse-inner">
+      <div class="section-header reveal">
+        <span class="section-label">❧ Skills & Technologies</span>
+        <h2 class="section-title">My Technical Stack</h2>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="skills-grid reveal">
+        <!-- HTML -->
+        <div class="skill-card">
+          <span class="skill-icon">⟨/⟩</span>
+          <div class="skill-name">HTML</div>
+          <p class="skill-desc">The bones of the web. I craft semantic, accessible markup — the sturdy scaffold on which every experience is built.</p>
+          <span class="skill-badge">Foundation</span>
+        </div>
+
+        <!-- CSS -->
+        <div class="skill-card">
+          <span class="skill-icon">✦</span>
+          <div class="skill-name">CSS</div>
+          <p class="skill-desc">Where logic blooms into beauty. Layouts, animations, responsiveness — I sculpt the visual layer with care and intention.</p>
+          <span class="skill-badge">Visual Layer</span>
+        </div>
+
+        <!-- Python -->
+        <div class="skill-card">
+          <span class="skill-icon">⌘</span>
+          <div class="skill-name">Python</div>
+          <p class="skill-desc">Elegant by design, powerful by nature. My gateway into scripting, data, and the deeper logic that makes software truly alive.</p>
+          <span class="skill-badge">Logic & Data</span>
+        </div>
+
+        <!-- Growth card -->
+        <div class="skill-card growth-card">
+          <div class="growth-sigil">🌱</div>
+          <div>
+            <div class="growth-title">Currently Learning</div>
+            <p class="growth-body">
+              I believe transparency about your current level — paired with a clear drive to improve — is one of the most valuable things a junior developer can offer. I'm actively expanding my skill set and seeking hands-on experience alongside seasoned developers.
+            </p>
+            <div class="growth-tags">
+              <span class="growth-tag">GitHub</span>
+              <span class="growth-tag">Relational DBs</span>
+              <span class="growth-tag">React</span>
+              <span class="growth-tag">Django</span>
+              <span class="growth-tag">SQL</span>
+              <span class="growth-tag">REST APIs</span>
+              <span class="growth-tag">Shadowing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vine transition -->
+  <svg viewBox="0 0 1440 50" style="display:block;width:100%;position:relative;z-index:10;" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M0 30 C200 10 400 42 600 22 C800 2 1000 40 1200 20 C1350 4 1410 32 1440 28" stroke="#5a5c2e" stroke-width="1.5" opacity=".4"/>
+    <circle cx="300" cy="15" r="3" fill="#c0603a" opacity=".5"/>
+    <circle cx="700" cy="28" r="4" fill="#8b7db5" opacity=".5"/>
+    <circle cx="1100" cy="18" r="3" fill="#7d8c5a" opacity=".5"/>
+  </svg>
+
+  <!-- ── EXHIBITION (SERVICES) ──────────────────────────────── -->
+  <section id="exhibition">
+    <div class="exhibition-inner">
+      <div class="section-header reveal">
+        <span class="section-label">❧ Services</span>
+        <h2 class="section-title">What I Can Do For You</h2>
+        <div class="section-rule"></div>
+      </div>
+
+      <div class="services-grid reveal">
+        <div class="service-plate">
+          <span class="service-num">01</span>
+          <div class="service-name">Basic Coding & Programming</div>
+          <p class="service-desc">Writing clean, readable scripts and basic web pages. Whether it's a small HTML project, a styled component, or a Python utility, I deliver with care.</p>
+          <span class="service-glyph">⟨⟩</span>
+        </div>
+
+        <div class="service-plate">
+          <span class="service-num">02</span>
+          <div class="service-name">Website Updates & Content</div>
+          <p class="service-desc">Refreshing layouts, swapping content, fixing visual inconsistencies. I keep your site looking intentional and current.</p>
+          <span class="service-glyph">✎</span>
+        </div>
+
+        <div class="service-plate">
+          <span class="service-num">03</span>
+          <div class="service-name">App & Software Testing</div>
+          <p class="service-desc">Methodical, thorough testing with clear documentation of findings. I trace bugs with the patience of a naturalist cataloguing specimens.</p>
+          <span class="service-glyph">◎</span>
+        </div>
+
+        <div class="service-plate">
+          <span class="service-num">04</span>
+          <div class="service-name">Debugging Simple Issues</div>
+          <p class="service-desc">Logical, structured troubleshooting for front-end glitches, broken scripts, and unexpected behaviour in small to medium-scope projects.</p>
+          <span class="service-glyph">⧖</span>
+        </div>
+
+        <div class="service-plate">
+          <span class="service-num">05</span>
+          <div class="service-name">Data Capturing & Databases</div>
+          <p class="service-desc">Accurate, organised data entry and basic database work. I handle structured information with precision and a feel for clean record-keeping.</p>
+          <span class="service-glyph">⊞</span>
+        </div>
+
+        <div class="service-plate">
+          <span class="service-num">06</span>
+          <div class="service-name">IT Support & Helpdesk</div>
+          <p class="service-desc">First-line technical support with a calm, approachable manner. Helping non-technical users navigate systems is a skill I take seriously.</p>
+          <span class="service-glyph">◉</span>
+        </div>
+
+        <div class="service-plate">
+          <span class="service-num">07</span>
+          <div class="service-name">Documentation & Admin</div>
+          <p class="service-desc">Clear, well-structured technical documentation, process notes, and administrative writing. Detail-oriented and thorough by nature.</p>
+          <span class="service-glyph">✦</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vine transition -->
+  <svg viewBox="0 0 1440 60" style="display:block;width:100%;position:relative;z-index:10;" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M0 35 C240 12 480 48 720 28 C960 8 1200 44 1440 20" stroke="#5a5c2e" stroke-width="1.5" opacity=".4"/>
+    <path d="M200 30 C210 22 225 20 230 28 C235 36 222 42 210 38 C198 34 196 28 200 30Z" fill="#7d8c5a" opacity=".4"/>
+    <path d="M800 20 C810 12 825 10 830 18 C835 26 822 32 810 28 C798 24 796 18 800 20Z" fill="#8b7db5" opacity=".4"/>
+    <path d="M1200 32 C1210 24 1225 22 1230 30 C1235 38 1222 44 1210 40 C1198 36 1196 30 1200 32Z" fill="#c0603a" opacity=".4"/>
+  </svg>
+
+  <!-- ── CONSERVATORY (CONTACT) ─────────────────────────────── -->
+  <section id="conservatory">
+    <div class="conservatory-inner">
+      <div class="section-header reveal">
+        <span class="section-label">❧ Contact</span>
+        <h2 class="section-title">Get In Touch</h2>
+        <div class="section-rule"></div>
+      </div>
+      <p class="contact-intro reveal">
+        I'm available for junior roles, internships, shadowing opportunities, and freelance projects. If you have a need I can help with — or an opportunity to grow — I'd love to hear from you.
+      </p>
+      <form class="contact-form reveal" onsubmit="handleContact(event)">
+        <div class="form-group">
+          <label class="form-label" for="cf-name">Your Name</label>
+          <input class="form-input" type="text" id="cf-name" placeholder="Your full name" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cf-email">Your Email</label>
+          <input class="form-input" type="email" id="cf-email" placeholder="Your email address" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cf-msg">Your Message</label>
+          <textarea class="form-textarea" id="cf-msg" placeholder="Tell me about the opportunity, project, or question you have…"></textarea>
+        </div>
+        <button type="submit" class="btn form-submit">Send Message</button>
+      </form>
+      <div class="contact-links reveal">
+        <a href="mailto:giselle@example.com" class="contact-link">✉ Email</a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" class="contact-link">in LinkedIn</a>
+        <a href="https://github.com" target="_blank" rel="noopener" class="contact-link">⌥ GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer>
+    <em>Giselle van den Heever</em> — CTU Gqeberha · South Africa · 2025
+  </footer>
+
+  <!-- ── SCRIPTS ────────────────────────────────────────────── -->
+  <script>
+  /* ── CURSOR ──────────────────────────────────────────────── */
+  const dot   = document.getElementById('cursor-dot');
+  const trail = document.getElementById('cursor-trail');
+  let mx = 0, my = 0, tx = 0, ty = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px';
+    dot.style.top  = my + 'px';
+  });
+
+  (function animateTrail() {
+    tx += (mx - tx) * .12;
+    ty += (my - ty) * .12;
+    trail.style.left = tx + 'px';
+    trail.style.top  = ty + 'px';
+    requestAnimationFrame(animateTrail);
+  })();
+
+  /* ── NAV SCROLL ──────────────────────────────────────────── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('main-nav').classList.toggle('scrolled', scrollY > 40);
+  });
+
+  /* ── SCROLL REVEAL ───────────────────────────────────────── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const revObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revObs.observe(el));
+
+  /* ── MOTHS ───────────────────────────────────────────────── */
+  const canvas = document.getElementById('moths-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const NUM_MOTHS = 9;
+  const moths = Array.from({length: NUM_MOTHS}, (_, i) => ({
+    x:  Math.random() * window.innerWidth,
+    y:  Math.random() * window.innerHeight,
+    vx: (Math.random() - .5) * .5,
+    vy: (Math.random() - .5) * .4,
+    angle: Math.random() * Math.PI * 2,
+    av:    (Math.random() - .5) * .02,
+    flapT: Math.random() * Math.PI * 2,
+    flapS: .02 + Math.random() * .015,
+    size:  14 + Math.random() * 20,
+    alpha: .12 + Math.random() * .18,
+    scatter: 0,
+  }));
+
+  // Mouse repel
+  let mouseX = -999, mouseY = -999;
+  document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+  function drawMoth(m) {
+    const flap = Math.sin(m.flapT) * .8;
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.angle);
+    ctx.globalAlpha = m.alpha;
+
+    // Body
+    ctx.fillStyle = '#c9b49a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, m.size * .12, m.size * .45, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Wings
+    for (let side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.rotate(flap * .3);
+      // fore wing
+      ctx.fillStyle = '#7a6040';
+      ctx.beginPath();
+      ctx.ellipse(m.size * .55, -m.size * .2, m.size * .55, m.size * .28, -.4, 0, Math.PI*2);
+      ctx.fill();
+      // hind wing
+      ctx.fillStyle = '#5a4428';
+      ctx.beginPath();
+      ctx.ellipse(m.size * .48, m.size * .18, m.size * .42, m.size * .22, .3, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Antennae
+    ctx.strokeStyle = '#c9b49a';
+    ctx.lineWidth = .8;
+    ctx.globalAlpha = m.alpha * .7;
+    ctx.beginPath(); ctx.moveTo(0, -m.size*.45); ctx.lineTo(-m.size*.3, -m.size*.9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -m.size*.45); ctx.lineTo( m.size*.3, -m.size*.9); ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function updateMoth(m) {
+    m.flapT += m.flapS;
+    m.angle += m.av;
+
+    // gentle drift
+    m.vx += (Math.random() - .5) * .04;
+    m.vy += (Math.random() - .5) * .04;
+    m.vx *= .98; m.vy *= .98;
+
+    // mouse repel
+    const dx = m.x - mouseX, dy = m.y - mouseY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 120) {
+      const force = (120 - dist) / 120 * 1.8;
+      m.vx += (dx / dist) * force;
+      m.vy += (dy / dist) * force;
+    }
+
+    // scroll offset
+    m.y -= scrollY * .0002;
+
+    m.x += m.vx; m.y += m.vy;
+
+    // wrap
+    if (m.x < -60) m.x = canvas.width + 60;
+    if (m.x > canvas.width + 60) m.x = -60;
+    if (m.y < -60) m.y = canvas.height + 60;
+    if (m.y > canvas.height + 60) m.y = -60;
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    moths.forEach(m => { updateMoth(m); drawMoth(m); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  /* ── PARALLAX FLORA on scroll ────────────────────────────── */
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const left  = document.querySelector('.flora-left');
+    const right = document.querySelector('.flora-right');
+    if (left)  left.style.transform  = `translateY(${y * .08}px)`;
+    if (right) right.style.transform = `translateY(${y * .06}px)`;
+  });
+
+  /* ── CONTACT FORM ────────────────────────────────────────── */
+  function handleContact(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = '✓ Message Sent';
+    btn.style.borderColor = '#7d8c5a';
+    btn.style.color = '#7d8c5a';
+    setTimeout(() => {
+      btn.textContent = 'Send Message';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+      e.target.reset();
+    }, 3000);
+  }
+  </script>
+</body>
+</html>
